@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "vtgrid"
+abstract: >-
+  An in-memory VT100/xterm terminal screen for Python: an independent implementation of the
+  pyte 0.8.2 interface (Screen, HistoryScreen, Stream, ByteStream and the constant modules) with
+  the same resulting state and the same calls to overridden handlers, from a Rust core.
+authors:
+  - family-names: "Braun"
+    given-names: "Thomas"
+version: "0.1.0"
+date-released: "2026-12-25"
+license: "MIT OR Apache-2.0"
+repository-code: "https://github.com/Avarok-Cybersecurity/vtgrid"
+url: "https://vtgrid.avarok.net"
+keywords:
+  - "pyte"
+  - "terminal-emulator"
+  - "vt100"
+  - "xterm"
+  - "python"
+  - "rust"
+  - "drop-in-replacement"

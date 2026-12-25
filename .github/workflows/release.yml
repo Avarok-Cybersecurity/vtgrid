@@ -1,0 +1,166 @@
+name: Release
+
+# Builds vtgrid's wheels (abi3, CPython >= 3.9) and sdist with maturin, tests each wheel after
+# installing it (never the source tree), and publishes them to PyPI with trusted publishing (OIDC,
+# no stored token, attestations on). Runs when a GitHub release is published, or by hand on a v*
+# tag. PyPI's trusted publisher (a "pending publisher" before the first release) names this file
+# and the environment `pypi`, which accepts only v* tags.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-pypi-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  CARGO_BUILD_JOBS: 4
+
+jobs:
+  verify:
+    name: tag matches the manifest
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: check
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ "$GITHUB_REF_TYPE" = tag ] || { echo "::error::run this workflow on a v* tag"; exit 1; }
+          tag_version="${GITHUB_REF_NAME#v}"
+          manifest_version=$(sed -n '/^\[workspace.package\]/,/^\[/{s/^version *= *"\([^"]*\)".*/\1/p}' Cargo.toml)
+          [ "${tag_version}" = "${manifest_version}" ] || { echo "::error::tag ${GITHUB_REF_NAME} does not match Cargo.toml ${manifest_version}"; exit 1; }
+          pyproject_version=$(sed -n '/^\[project\]/,/^\[/{s/^version *= *"\([^"]*\)".*/\1/p}' pyproject.toml)
+          [ "${tag_version}" = "${pyproject_version}" ] || { echo "::error::tag ${GITHUB_REF_NAME} does not match pyproject.toml ${pyproject_version}"; exit 1; }
+          echo "version=${tag_version}" >> "$GITHUB_OUTPUT"
+
+  wheels:
+    name: wheel ${{ matrix.target }} (${{ matrix.os }})
+    needs: verify
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - { os: ubuntu-latest, target: x86_64, manylinux: auto }
+          - { os: ubuntu-latest, target: aarch64, manylinux: auto }
+          - { os: ubuntu-latest, target: x86_64, manylinux: musllinux_1_2 }
+          - { os: macos-latest, target: aarch64, manylinux: auto }
+          - { os: macos-latest, target: x86_64, manylinux: auto }
+          - { os: windows-latest, target: x64, manylinux: auto }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.manylinux }}
+          args: --release --locked -o dist
+      - name: test the built wheel (native targets only)
+        if: (matrix.os == 'ubuntu-latest' && matrix.target == 'x86_64' && matrix.manylinux == 'auto') || (matrix.os == 'macos-latest' && matrix.target == 'aarch64') || matrix.os == 'windows-latest'
+        shell: bash
+        run: |
+          python -m pip install pytest==9.2.0
+          python -m pip install --no-index --find-links dist vtgrid
+          python -m pytest -q tests
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheel-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux }}
+          path: dist/*.whl
+          if-no-files-found: error
+
+  wheel-pythons:
+    name: wheel on Python ${{ matrix.python }}
+    needs: wheels
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # pytest 9 needs Python 3.10; 8.4.2 is the last release for 3.9. setup-python has no
+          # 3.9 for ubuntu-latest (26.04), so that row runs on 24.04.
+          - { python: "3.9", pytest: "8.4.2", os: ubuntu-24.04 }
+          - { python: "3.10", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.11", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.12", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.13", pytest: "9.2.0", os: ubuntu-latest }
+          - { python: "3.14", pytest: "9.2.0", os: ubuntu-latest }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wheel-ubuntu-latest-x86_64-auto
+          path: dist
+      - name: install the abi3 wheel (not the source tree) and run the tests
+        shell: bash
+        run: |
+          python -m pip install "pytest==${{ matrix.pytest }}"
+          python -m pip install --no-index --find-links dist vtgrid
+          python -m pytest -q -p no:cacheprovider tests
+
+  sdist:
+    name: sdist
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: sdist
+          args: -o dist
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to PyPI (trusted publishing)
+    needs: [verify, wheels, wheel-pythons, sdist]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          merge-multiple: true
+      - name: skip when this version is already on PyPI
+        id: exists
+        shell: bash
+        env:
+          VERSION: ${{ needs.verify.outputs.version }}
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/vtgrid/${VERSION}/json")
+          case "$code" in
+            200) echo "::notice::vtgrid ${VERSION} is already on PyPI"; echo "skip=true" >> "$GITHUB_OUTPUT" ;;
+            404) echo "skip=false" >> "$GITHUB_OUTPUT" ;;
+            *) echo "::error::PyPI answered ${code}"; exit 1 ;;
+          esac
+      - if: steps.exists.outputs.skip == 'false'
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist
+          attestations: true

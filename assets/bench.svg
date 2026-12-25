@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 432" width="900" height="432" role="img" aria-label="Feed a terminal recording into a screen">
+<rect width="900" height="432" fill="#fcfcfb"/>
+<g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="20" y="30" font-size="18" font-weight="600" fill="#17151f">Feed a terminal recording into a screen</text>
+<text x="20" y="52" font-size="13" fill="#55516a">MB of terminal output per second, median of 5 processes, log scale, higher is better</text>
+<line x1="150.0" y1="64" x2="150.0" y2="392" stroke="#e4e2ea"/>
+<text x="150.0" y="408" font-size="11" text-anchor="middle" fill="#55516a">0.10 MB/s</text>
+<line x1="363.3" y1="64" x2="363.3" y2="392" stroke="#e4e2ea"/>
+<text x="363.3" y="408" font-size="11" text-anchor="middle" fill="#55516a">1.00 MB/s</text>
+<line x1="576.7" y1="64" x2="576.7" y2="392" stroke="#e4e2ea"/>
+<text x="576.7" y="408" font-size="11" text-anchor="middle" fill="#55516a">10.0 MB/s</text>
+<line x1="790.0" y1="64" x2="790.0" y2="392" stroke="#e4e2ea"/>
+<text x="790.0" y="408" font-size="11" text-anchor="middle" fill="#55516a">100 MB/s</text>
+<text x="140" y="91" font-size="13" text-anchor="end" fill="#17151f">recording</text>
+<rect x="150" y="70" width="589.5" height="14" rx="2" fill="#b42318"/>
+<text x="745.5" y="81" font-size="11" fill="#55516a">58.0 MB/s</text>
+<rect x="150" y="87" width="195.9" height="14" rx="2" fill="#3730a3"/>
+<text x="351.9" y="98" font-size="11" fill="#55516a">0.83 MB/s</text>
+<text x="140" y="143" font-size="13" text-anchor="end" fill="#17151f">recording-history</text>
+<rect x="150" y="122" width="572.6" height="14" rx="2" fill="#b42318"/>
+<text x="728.6" y="133" font-size="11" fill="#55516a">48.3 MB/s</text>
+<rect x="150" y="139" width="100.5" height="14" rx="2" fill="#3730a3"/>
+<text x="256.5" y="150" font-size="11" fill="#55516a">0.30 MB/s</text>
+<text x="140" y="195" font-size="13" text-anchor="end" fill="#17151f">recording-overridden</text>
+<rect x="150" y="174" width="353.6" height="14" rx="2" fill="#b42318"/>
+<text x="509.6" y="185" font-size="11" fill="#55516a">4.55 MB/s</text>
+<rect x="150" y="191" width="195.7" height="14" rx="2" fill="#3730a3"/>
+<text x="351.7" y="202" font-size="11" fill="#55516a">0.83 MB/s</text>
+<text x="140" y="247" font-size="13" text-anchor="end" fill="#17151f">pty-reads</text>
+<rect x="150" y="226" width="550.6" height="14" rx="2" fill="#b42318"/>
+<text x="706.6" y="237" font-size="11" fill="#55516a">38.1 MB/s</text>
+<rect x="150" y="243" width="197.2" height="14" rx="2" fill="#3730a3"/>
+<text x="353.2" y="254" font-size="11" fill="#55516a">0.84 MB/s</text>
+<text x="140" y="299" font-size="13" text-anchor="end" fill="#17151f">plain</text>
+<rect x="150" y="278" width="602.6" height="14" rx="2" fill="#b42318"/>
+<text x="758.6" y="289" font-size="11" fill="#55516a">66.8 MB/s</text>
+<rect x="150" y="295" width="185.6" height="14" rx="2" fill="#3730a3"/>
+<text x="341.6" y="306" font-size="11" fill="#55516a">0.74 MB/s</text>
+<text x="140" y="351" font-size="13" text-anchor="end" fill="#17151f">large-screen</text>
+<rect x="150" y="330" width="548.1" height="14" rx="2" fill="#b42318"/>
+<text x="704.1" y="341" font-size="11" fill="#55516a">37.1 MB/s</text>
+<rect x="150" y="347" width="188.6" height="14" rx="2" fill="#3730a3"/>
+<text x="344.6" y="358" font-size="11" fill="#55516a">0.77 MB/s</text>
+<rect x="150" y="418" width="10" height="10" rx="2" fill="#b42318"/>
+<text x="164" y="427" font-size="11" fill="#17151f">vtgrid 0.1.0</text>
+<rect x="300" y="418" width="10" height="10" rx="2" fill="#3730a3"/>
+<text x="314" y="427" font-size="11" fill="#17151f">pyte 0.8.2</text>
+</g></svg>
