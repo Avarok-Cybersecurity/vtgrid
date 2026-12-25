@@ -20,27 +20,24 @@ from harness import ON_RECORDING_INTERPRETER, load, run_debug, run_dispatch, run
 FILES = {
     "dispatch.jsonl": 907,
     "screen-a.jsonl": 278,
-    "screen-b.jsonl": 278,
+    "screen-b.jsonl": 276,
     "screen-c.jsonl": 168,
     "history.jsonl": 60,
     "trace.jsonl": 146,
     "fuzz.jsonl": 340,
     "debug.jsonl": 17,
 }
-# Spec 10 says ids are unique within a file; these repeat (two verbatim copies, and "sgr-direct-1"
-# names two different cases). Every line runs; a new repeat fails the completeness test.
-KNOWN_REPEATED_IDS = {"screen-b.jsonl": {"sgr-p-38", "sgr-p-48", "sgr-direct-1"}}
 CASES: List[Tuple[str, Dict[str, Any]]] = [(name, case) for name in FILES for case in load(name)]
 
 
 def test_the_corpus_is_complete() -> None:
     counts = Counter(name for name, _ in CASES)
     assert dict(counts) == FILES
-    assert sum(FILES.values()) == 2194
+    assert sum(FILES.values()) == 2192
     for name in FILES:
         ids = Counter(case["id"] for n, case in CASES if n == name)
         repeated = {i for i, count in ids.items() if count > 1}
-        assert repeated == KNOWN_REPEATED_IDS.get(name, set()), name
+        assert repeated == set(), name
 
 
 def run(name: str, case: Dict[str, Any]) -> Dict[str, Any]:

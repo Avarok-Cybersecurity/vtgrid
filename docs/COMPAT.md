@@ -13,7 +13,7 @@ Migration is one import:
 ```
 
 Evidence: pyte's own test suite at tag 0.8.2 runs unmodified against vtgrid in CI
-(`upstream-suite.yml`); `tests/test_conformance.py` replays the 2,194 recorded behaviours of
+(`upstream-suite.yml`); `tests/test_conformance.py` replays the 2,192 recorded behaviours of
 `docs/spec/conformance/`; `tests/test_differential.py` compares vtgrid with pyte 0.8.2 on seeded
 random input, including every self-call seen by a tracing subclass.
 

@@ -3,7 +3,7 @@ name: upstream suite
 # Runs pyte 0.8.2's own test suite, unmodified, against vtgrid through the test-only `pyte` shim
 # in compat/shim. The suite is fetched at the pinned commit (checked) when the job runs and is
 # never committed; only test names and outcomes are reported. See compat/run-upstream-suite.sh.
-# Target: every test passes, nothing fails, errors or is skipped.
+# Target: 114 passed and the suite's own 1 xfailed; nothing fails, errors or is skipped.
 
 on:
   push:
@@ -50,9 +50,8 @@ jobs:
           "$RUNNER_TEMP/suite/bin/python" -m pip install --no-index --find-links dist vtgrid
           PYTHON="$RUNNER_TEMP/suite/bin/python" bash compat/run-upstream-suite.sh | tee "$RUNNER_TEMP/suite.log"
           last="$(tail -n 1 "$RUNNER_TEMP/suite.log")"
-          # Any number of passes; the exact count is pinned once the suite first passes.
-          if ! grep -Eq '[0-9]+ passed' <<<"$last" || grep -Eq '\b[0-9]+ (failed|errors?|skipped)\b' <<<"$last"; then
-            echo "expected only passes: $last"; exit 1
+          if ! grep -Eq '^=+ 114 passed, 1 xfailed(,| in )' <<<"$last" || grep -Eq '\b[0-9]+ (failed|errors?|skipped)\b' <<<"$last"; then
+            echo "expected 114 passed, 1 xfailed and nothing else: $last"; exit 1
           fi
       - name: Summary
         if: always()

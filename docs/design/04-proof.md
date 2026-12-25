@@ -8,7 +8,7 @@
    which re-exports vtgrid's modules under pyte's names). The suite is LGPL-3.0; it is never
    committed here, and only test names and pass/fail are read (`--tb=no`).
 2. **The conformance corpus.** `tests/test_conformance.py` replays every case of
-   `docs/spec/conformance/*.jsonl` (2,194 black-box recordings of pyte 0.8.2: listener call
+   `docs/spec/conformance/*.jsonl` (2,192 black-box recordings of pyte 0.8.2: listener call
    lists, full screen state after feeds and direct calls, nested self-call traces through a
    subclass, `HistoryScreen` paging, `DebugScreen` output) and fails if any case is skipped.
    Exception types are compared exactly; messages written by CPython itself only on the
