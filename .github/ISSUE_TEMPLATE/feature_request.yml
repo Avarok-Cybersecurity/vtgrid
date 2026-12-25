@@ -1,0 +1,16 @@
+name: Feature request
+description: A missing method, trait impl or feature flag, or an API you need.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: want
+    attributes:
+      label: What you need
+      description: The API (signature if you have one) and the program it would enable.
+    validations:
+      required: true
+  - type: textarea
+    id: upstream
+    attributes:
+      label: Does pyte have it?
+      description: Link the documentation page if so.

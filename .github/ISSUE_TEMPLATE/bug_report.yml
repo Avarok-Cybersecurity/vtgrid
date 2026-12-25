@@ -1,0 +1,36 @@
+name: Bug report
+description: A wrong result, a panic, a behaviour difference from pyte 0.8, or a slowdown.
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you ran, what you expected, and what you got instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal program
+      description: The shortest `main` or test that shows it.
+      render: rust
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: vtgrid version or commit
+    validations:
+      required: true
+  - type: input
+    id: rustc
+    attributes:
+      label: rustc --version
+    validations:
+      required: true
+  - type: textarea
+    id: compat
+    attributes:
+      label: Behaviour in pyte 0.8 (if known)
+      description: If this is a compatibility difference, what the original crate does.

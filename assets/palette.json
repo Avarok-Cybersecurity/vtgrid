@@ -1,0 +1,9 @@
+{
+  "name": "vtgrid",
+  "accent": { "light": "#b42318", "dark": "#ff9a8a" },
+  "brand": { "light": "#3730a3", "dark": "#a5b4fc" },
+  "mark": {
+    "light": { "cursor": "#b42318", "cell": "#3730a3" },
+    "dark": { "cursor": "#ff9a8a", "cell": "#a5b4fc" }
+  }
+}

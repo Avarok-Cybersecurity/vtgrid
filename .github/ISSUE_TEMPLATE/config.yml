@@ -1,0 +1,7 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/Avarok-Cybersecurity/vtgrid/security/advisories/new
+    about: >-
+      Memory unsafety, a crash or hang on untrusted HTML, or super-linear time on finite input.
+      Please report these privately. See SECURITY.md.

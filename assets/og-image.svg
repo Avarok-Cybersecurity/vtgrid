@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="vtgrid: a drop-in replacement for pyte 0.8.2">
+  <title>vtgrid: a drop-in replacement for pyte 0.8.2</title>
+  <rect width="1200" height="630" fill="#14121c"/>
+  <svg x="80" y="96" width="176" height="176" viewBox="0 0 64 64">
+  <rect x="6" y="6" width="16" height="16" rx="3.5" fill="#a5b4fc"/>
+  <rect x="26" y="6" width="16" height="16" rx="3.5" fill="#a5b4fc"/>
+  <rect x="46" y="6" width="16" height="16" rx="3.5" fill="#a5b4fc"/>
+  <rect x="6" y="26" width="16" height="16" rx="3.5" fill="#a5b4fc"/>
+  <rect x="26" y="26" width="16" height="16" rx="3.5" fill="#a5b4fc"/>
+  <rect x="47.5" y="27.5" width="13" height="13" rx="3" fill="none" stroke="#a5b4fc" stroke-width="3" opacity="0.45"/>
+  <rect x="6" y="46" width="16" height="16" rx="3.5" fill="#a5b4fc"/>
+  <rect x="26" y="46" width="16" height="16" rx="3.5" fill="#ff9a8a"/>
+  <rect x="47.5" y="47.5" width="13" height="13" rx="3" fill="none" stroke="#a5b4fc" stroke-width="3" opacity="0.45"/>
+  </svg>
+  <g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+    <text x="296" y="215" font-size="108" font-weight="700" fill="#f3f2fa">vtgrid</text>
+    <text x="80" y="362" font-size="44" font-weight="600" fill="#f3f2fa">A drop-in replacement for pyte 0.8.2</text>
+    <text x="80" y="420" font-size="30" fill="#bdbad0">An in-memory VT100/xterm screen for Python: same classes, same buffer</text>
+    <text x="80" y="470" font-size="30" fill="#bdbad0">A Rust core parses and applies escape sequences in one pass</text>
+    <text x="80" y="560" font-size="24" fill="#bdbad0">MIT OR Apache-2.0 · github.com/Avarok-Cybersecurity/vtgrid</text>
+  </g>
+</svg>

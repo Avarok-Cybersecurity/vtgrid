@@ -1,0 +1,35 @@
+# cargo-deny configuration. CI runs it on every push and pull request.
+# Dev-dependencies are excluded: proptest and the test helpers never ship. pyte
+# (LGPL-3.0-or-later) is a Python black-box test oracle, not a crate. The published graph is checked.
+
+[graph]
+all-features = true
+exclude-dev = true
+
+[advisories]
+version = 2
+ignore = []
+
+[licenses]
+version = 2
+allow = [
+    "MIT",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "ISC",
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.93
+exceptions = []
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = true
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
