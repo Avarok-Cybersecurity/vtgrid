@@ -12,9 +12,36 @@ pub(crate) struct Records {
     width: usize,
 }
 
+/// `data` itself, after checking at compile time that it is whole records of `width` bytes,
+/// each ending in `\n`, with no `\r` anywhere (a CRLF checkout would shift every record).
+pub(crate) const fn checked(data: &'static [u8], width: usize) -> &'static [u8] {
+    assert!(
+        data.len() % width == 0,
+        "data table is not whole records (CRLF checkout?)"
+    );
+    let mut i = 0;
+    while i < data.len() {
+        assert!(
+            data[i] != b'\r',
+            "data table has a CR (check .gitattributes: eol=lf)"
+        );
+        if i % width == width - 1 {
+            assert!(
+                data[i] == b'\n',
+                "data table record does not end in a newline"
+            );
+        }
+        i += 1;
+    }
+    data
+}
+
 impl Records {
     pub(crate) const fn new(data: &'static [u8], width: usize) -> Records {
-        Records { data, width }
+        Records {
+            data: checked(data, width),
+            width,
+        }
     }
 
     fn len(&self) -> usize {

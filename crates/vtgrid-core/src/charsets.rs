@@ -106,7 +106,7 @@ impl Charset {
     }
 }
 
-const MAPS_BYTES: &[u8] = include_bytes!("../data/charsets.table");
+const MAPS_BYTES: &[u8] = crate::unicode::checked(include_bytes!("../data/charsets.table"), 5);
 
 #[cfg(test)]
 mod tests {

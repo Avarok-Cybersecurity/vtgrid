@@ -1,0 +1,8 @@
+# Text is checked out with LF on every platform: the core parses its data tables as fixed-width
+# records (a CRLF checkout fails the build), and generated files are compared byte for byte.
+* text=auto eol=lf
+crates/vtgrid-core/data/* text eol=lf
+docs/spec/conformance/* text eol=lf
+*.png binary
+*.ico binary
+*.woff2 binary

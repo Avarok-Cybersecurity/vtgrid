@@ -89,6 +89,14 @@ class ViewBuffer(defaultdict):  # type: ignore[type-arg]
     def _moved(self, key: Any) -> None:
         self._vt[2].append(key)
 
+    def __missing__(self, key: Any) -> Any:
+        # defaultdict's own __missing__ skips __setitem__ on newer CPythons; record it here.
+        if self.default_factory is None:
+            raise KeyError(key)
+        row = self.default_factory()
+        self[key] = row
+        return row
+
     def __setitem__(self, key: Any, value: Any) -> None:
         dict.__setitem__(self, key, value)
         self._moved(key)

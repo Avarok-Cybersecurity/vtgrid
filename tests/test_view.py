@@ -47,3 +47,13 @@ def test_held_history_deques_fill() -> None:
     top = h.history.top
     st.feed("a\r\nb\r\nc\r\nd\r\n")
     assert [r[0].data for r in top] == ["a", "b", "c"] and h.history.top is top
+
+
+def test_a_row_inserted_without_setitem_reaches_the_screen() -> None:
+    # Newer CPythons insert defaultdict's missing rows without calling ``__setitem__``; a row
+    # placed by ``dict.__setitem__`` exercises the same path on every version.
+    s = vtgrid.Screen(3, 2)
+    row = s.buffer.default_factory()  # type: ignore[misc]
+    row[0] = Char("x")
+    dict.__setitem__(s.buffer, 1, row)
+    assert s.display == ["   ", "x  "]

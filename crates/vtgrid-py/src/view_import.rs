@@ -142,7 +142,14 @@ pub fn import(py: Python<'_>, reg: &Reg, core: &mut Screen, side: &mut Side) -> 
     };
     let touched: Bound<'_, PyList> = log.touched.clone_ref(py).into_bound(py);
     let moved: Bound<'_, PyList> = log.moved.clone_ref(py).into_bound(py);
-    if !moved.is_empty() || side.view.foreign {
+    // A row can enter the buffer without `__setitem__` (newer CPythons' `defaultdict` inserts
+    // missing rows directly; `dict.__setitem__` does too): a length change shows it.
+    let resized = side.view.buffer.as_ref().is_some_and(|b| {
+        b.bind(py)
+            .len()
+            .is_ok_and(|n| n != side.view.buffer_ids.len())
+    });
+    if !moved.is_empty() || side.view.foreign || resized {
         import_layout(py, reg, core, side)?;
         moved.call_method0("clear")?;
     }

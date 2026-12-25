@@ -37,7 +37,7 @@ CPYTHON_WORDED = re.compile("|".join([
     r"positional argument", r"keyword argument", r"local variable", r"changed size during iteration",
     r"index out of range", r"indices must be integers", r"string pattern on a bytes-like object",
     r"can't concat", r"cannot be interpreted as an integer", r"object is not callable",
-    r"has no attribute",
+    r"has no attribute", r"multiple values for argument",
 ]))
 
 
