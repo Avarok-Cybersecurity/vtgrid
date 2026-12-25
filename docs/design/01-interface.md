@@ -27,5 +27,5 @@ Differences are listed, each with its reason and its test, in [COMPAT.md](../COM
 by design: `buffer` and `history` are properties rather than entries in the instance
 `__dict__` (they are materialised lazily); `Char` objects with equal fields may be the same
 object; character widths come from a bundled `wcwidth` 0.9.6 table whatever `wcwidth` is
-installed; and messages that CPython itself writes (argument-count `TypeError`s) name vtgrid's
-classes.
+installed; and messages that CPython itself writes (argument-count `TypeError`s) use CPython
+3.12's wording on every interpreter.

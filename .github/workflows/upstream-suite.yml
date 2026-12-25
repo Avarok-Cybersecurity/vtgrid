@@ -1,0 +1,59 @@
+name: upstream suite
+
+# Runs pyte 0.8.2's own test suite, unmodified, against vtgrid through the test-only `pyte` shim
+# in compat/shim. The suite is fetched at the pinned commit (checked) when the job runs and is
+# never committed; only test names and outcomes are reported. See compat/run-upstream-suite.sh.
+# Target: every test passes, nothing fails, errors or is skipped.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: pyte 0.8.2 tests (Python ${{ matrix.python }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.9", "3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: python -m pip install maturin==1.17.0
+      - run: maturin build --release -o dist
+      - name: install the built wheel into a venv without pyte and run the suite
+        shell: bash
+        env:
+          PYTEST: ${{ matrix.python == '3.9' && '8.4.2' || '9.2.0' }}
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/suite"
+          "$RUNNER_TEMP/suite/bin/python" -m pip install "pytest==${PYTEST}" wcwidth==0.9.6
+          "$RUNNER_TEMP/suite/bin/python" -m pip install --no-index --find-links dist vtgrid
+          PYTHON="$RUNNER_TEMP/suite/bin/python" bash compat/run-upstream-suite.sh | tee "$RUNNER_TEMP/suite.log"
+          last="$(tail -n 1 "$RUNNER_TEMP/suite.log")"
+          # Any number of passes; the exact count is pinned once the suite first passes.
+          if ! grep -Eq '[0-9]+ passed' <<<"$last" || grep -Eq '\b[0-9]+ (failed|errors?|skipped)\b' <<<"$last"; then
+            echo "expected only passes: $last"; exit 1
+          fi
+      - name: Summary
+        if: always()
+        run: tail -n 1 "$RUNNER_TEMP/suite.log" | tee -a "$GITHUB_STEP_SUMMARY"
