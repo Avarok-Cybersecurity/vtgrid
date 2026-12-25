@@ -1,0 +1,17 @@
+{"id": "debugscreen-00", "category": "debugscreen", "input": {"feed": "ab\u001b[1;24r\u001b[?25l\u001b]0;t\u0007\u001b(0\u000e\u001bZ\u001b[2J\u0007\u4e2d\u001b[38;5;1m\u001b[5n", "only": []}, "expected": {"output": "[\"draw\", [\"ab\"], {}]\n[\"set_margins\", [1, 24], {}]\n[\"reset_mode\", [25], {\"private\": true}]\n[\"set_icon_name\", [\"t\"], {}]\n[\"set_title\", [\"t\"], {}]\n[\"debug\", [], {}]\n[\"erase_in_display\", [2], {}]\n[\"bell\", [], {}]\n[\"draw\", [\"\\u4e2d\"], {}]\n[\"select_graphic_rendition\", [38, 5, 1], {}]\n[\"report_device_status\", [5], {}]\n"}}
+{"id": "debugscreen-01", "category": "debugscreen", "input": {"feed": "ab\u0007\u001b[A", "only": ["draw", "bell"]}, "expected": {"output": "[\"draw\", [\"ab\"], {}]\n[\"bell\", [], {}]\n"}}
+{"id": "debugscreen-02", "category": "debugscreen", "input": {"feed": "\u001b[1;24r\u001b[4l\u001b[24;1H\u001b[0;10m", "only": []}, "expected": {"output": "[\"set_margins\", [1, 24], {}]\n[\"reset_mode\", [4], {}]\n[\"cursor_position\", [24, 1], {}]\n[\"select_graphic_rendition\", [0, 10], {}]\n"}}
+{"id": "debugscreen-03", "category": "debugscreen", "input": {"feed": "\u0000\u00e9\ud83d\ude00\u001b]2;q\"uote\u0007", "only": []}, "expected": {"output": "[\"draw\", [\"\\u00e9\\ud83d\\ude00\"], {}]\n[\"set_title\", [\"q\\\"uote\"], {}]\n"}}
+{"id": "debugscreen-04", "category": "debugscreen", "input": {"feed": "\u001b[?1h\u001b[3g\u001b#8\u001bc", "only": []}, "expected": {"output": "[\"set_mode\", [1], {\"private\": true}]\n[\"clear_tab_stop\", [3], {}]\n[\"alignment_display\", [], {}]\n[\"reset\", [], {}]\n"}}
+{"id": "dis-00-str", "category": "dis", "input": {"arg_is_bytes": false, "data": "\u0007"}, "expected": {"stdout": "[\"bell\", [], {}]\n\n"}}
+{"id": "dis-00-bytes", "category": "dis", "input": {"arg_is_bytes": true, "data": "\u0007"}, "expected": {"stdout": "[\"bell\", [], {}]\n\n"}}
+{"id": "dis-01-str", "category": "dis", "input": {"arg_is_bytes": false, "data": "\u001b[20m"}, "expected": {"stdout": "[\"select_graphic_rendition\", [20], {}]\n\n"}}
+{"id": "dis-01-bytes", "category": "dis", "input": {"arg_is_bytes": true, "data": "\u001b[20m"}, "expected": {"stdout": "[\"select_graphic_rendition\", [20], {}]\n\n"}}
+{"id": "dis-02-str", "category": "dis", "input": {"arg_is_bytes": false, "data": "ab\u001b[A"}, "expected": {"stdout": "[\"draw\", [\"ab\"], {}]\n[\"cursor_up\", [0], {}]\n\n"}}
+{"id": "dis-02-bytes", "category": "dis", "input": {"arg_is_bytes": true, "data": "ab\u001b[A"}, "expected": {"stdout": "[\"draw\", [\"ab\"], {}]\n[\"cursor_up\", [0], {}]\n\n"}}
+{"id": "dis-03-str", "category": "dis", "input": {"arg_is_bytes": false, "data": "\u4e2d"}, "expected": {"stdout": "[\"draw\", [\"\\u4e2d\"], {}]\n\n"}}
+{"id": "dis-03-bytes", "category": "dis", "input": {"arg_is_bytes": true, "data": "\u4e2d"}, "expected": {"stdout": "[\"draw\", [\"\\u4e2d\"], {}]\n\n"}}
+{"id": "dis-04-str", "category": "dis", "input": {"arg_is_bytes": false, "data": ""}, "expected": {"stdout": "\n"}}
+{"id": "dis-04-bytes", "category": "dis", "input": {"arg_is_bytes": true, "data": ""}, "expected": {"stdout": "\n"}}
+{"id": "dis-05-str", "category": "dis", "input": {"arg_is_bytes": false, "data": "a\nb"}, "expected": {"stdout": "[\"draw\", [\"a\"], {}]\n[\"linefeed\", [], {}]\n[\"draw\", [\"b\"], {}]\n\n"}}
+{"id": "dis-05-bytes", "category": "dis", "input": {"arg_is_bytes": true, "data": "a\nb"}, "expected": {"stdout": "[\"draw\", [\"a\"], {}]\n[\"linefeed\", [], {}]\n[\"draw\", [\"b\"], {}]\n\n"}}
