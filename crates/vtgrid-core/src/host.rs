@@ -34,6 +34,15 @@ pub trait Host {
     fn write_process_input(&mut self, data: &str) -> Result<(), Self::Error>;
     /// `unicodedata.normalize("NFC", s)` of the running interpreter.
     fn nfc(&mut self, s: &str) -> Result<String, Self::Error>;
+    /// `reset()` has just replaced the cursor, `mode`, `tabstops` and the rest with new
+    /// objects (before its `cursor_position()` self-call).
+    fn on_reset(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
+    /// `restore_cursor()` has just made the popped savepoint's cursor the screen's cursor.
+    fn on_cursor_restored(&mut self) -> Result<(), Self::Error> {
+        Ok(())
+    }
 }
 
 /// A host for pure Rust use: savepoints and replies in vectors, NFC from the bundled

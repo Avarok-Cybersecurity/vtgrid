@@ -73,13 +73,35 @@ monomorphised, no dynamic dispatch, nothing crosses into Python.
   otherwise does an exit sync, calls the Python attribute with exactly the spec's arguments,
   and an entry sync. With no bit set this is the native path end to end; `write_process_input`
   overridden (the common way to capture replies) costs one Python call per reply, not a slow path.
-- `Stream`/`ByteStream` (`#[pyclass(subclass)]`) own the parser and, for `ByteStream`, an
-  incremental UTF-8 decoder with `errors="replace"` semantics. On `attach` they snapshot the
-  class tables and resolve each table handler on the listener (spec 03). `feed` takes one of two
-  routes: the listener is a `ScreenBase` whose resolved handlers are the stock ones → the parser's
-  sink is the screen itself (`PyScreen`, above); any other listener (`DebugScreen`, a user object,
-  a screen whose resolved handler was replaced) → the sink calls the resolved Python callables
-  with the spec's arguments, argument-count errors included.
+  The type's part of the mask is computed once per instance and type (a class patched after an
+  instance was first used is not seen by that instance; instance patches always are). A method
+  called as the stock implementation itself (a direct call such as `super().draw(data)`, or the
+  stream's handler that resolved to the stock method at attach) carries a one-shot `force` for
+  that method, so its body runs natively even though the bit is set; its self-calls still
+  dispatch through the mask. `HistoryScreen`'s hooks run natively only around methods whose bit
+  is clear (an overridden one is reached through its Python `inner` wrapper, which runs them).
+- **Taking the state out.** `ScreenBase` holds `Option<Box<Screen>>` and `Option<Box<Side>>`
+  (the side state: last-synced Python objects, the `Char` cache, the view). An entry takes both
+  out of the object, and every call out to Python puts them back first, so Python code,
+  including a nested call into the same screen, always sees the real state; nothing is borrowed
+  across Python code. The core tells the binding about the two places pyte replaces objects
+  rather than mutating them, through `Host::on_reset` (new `cursor`, `mode`, `tabstops`, charsets;
+  `title`/`icon_name` cleared) and `Host::on_cursor_restored` (the popped savepoint's `Cursor`
+  object becomes `cursor`).
+- **The view's classes** are `vtgrid._view.ViewBuffer` (a `defaultdict`) and `ViewRow` (a
+  `StaticDefaultDict`), passed to `register_types`. They share one log list per screen:
+  `[default_char, touched rows, moved line keys]`; Rust fills them through `dict` methods, which
+  record nothing, and imports what the log names at the next entry. A buffer or row that is not
+  one of these (assigned by user code) is imported whole at every entry.
+- `Stream`/`ByteStream` subclass `StreamCore` (`#[pyclass(subclass, dict)]`), which owns the
+  parser and an incremental UTF-8 decoder with `errors="replace"` semantics. On `attach` it
+  snapshots the class tables and resolves each table handler on the listener (spec 03). For a
+  `ScreenBase` listener, a handler that resolved to the stock bound method (unwrapping
+  `HistoryScreen`'s `inner`) is dispatched natively with `force`; any other resolved handler,
+  and any handler of a non-screen listener (`DebugScreen`, a user object), is the Python
+  callable called with the spec's arguments. `draw`, `set_title`, `set_icon_name` and
+  `define_charset` are looked up at each dispatch (through the mask for screens). `ESC % x`
+  calls the stream's own `select_other_charset(x)` and rereads `use_utf8`.
 
 ## python/vtgrid
 
@@ -103,8 +125,9 @@ boundaries (once per `feed` on the native path) instead of per character.
 
 | name | kind | role |
 |---|---|---|
-| `ScreenBase(columns, lines)` | `#[pyclass(subclass, dict, weakref)]` | core state; every `Screen` handler method of spec 01 with pyte's signature (`#[pyo3(signature = ...)]`); `ensure_hbounds`, `ensure_vbounds`; the `buffer` property (get/set); `_display()` → `list[str]`; `_enable_history(size, ratio)` and the `HistoryScreen` methods `_history_index`, `_history_reverse_index`, `_history_erase_in_display`, `_history_reset`, `_prev_page`, `_next_page`, `_before_event`, `_after_event` plus the `history` property |
-| `StreamCore(screen=None, strict=True, *, binary)` | `#[pyclass(subclass, dict)]` | parser, decoder, `listener`/`strict`/`use_utf8` properties, `attach`, `detach`, `feed`, `select_other_charset` |
+| `ScreenBase(*args, **kwargs)` (arguments ignored) | `#[pyclass(subclass, dict, weakref)]` | core state; every `Screen` handler method of spec 01 with pyte's signature (`#[pyo3(signature = ...)]`); `ensure_hbounds`, `ensure_vbounds`; the `buffer` property (get/set); `_display()` → `list[str]`; `_enable_history(size, ratio)` and the `HistoryScreen` methods `_history_index`, `_history_reverse_index`, `_history_erase_in_display`, `_history_reset`, `_prev_page`, `_next_page`, `_before_event`, `_after_event` plus the `history` property |
+| `StreamCore(*args, **kwargs)` | `#[pyclass(subclass, dict)]` | arguments ignored (`Stream.__init__` takes pyte's); parser, decoder, read-only `listener`, `strict` and `use_utf8` (setting it false drops a half-received UTF-8 sequence), `attach`, `detach`, `_feed_text(str)`, `_feed_bytes(bytes)` |
+| `register_types(*, char, cursor, margins, savepoint, history, static_default_dict, maps, view_row, view_buffer)` | function | the Python value types, charset maps and view classes, registered once at import |
 | `char_width(ch: str) -> int` | function | the bundled `wcwidth` 0.9.6 table, for `display`-style code in Python and for tests |
 
 `python/vtgrid/screens.py` defines `Screen(ScreenBase)` (`__init__` stores nothing itself and

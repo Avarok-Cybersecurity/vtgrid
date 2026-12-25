@@ -38,6 +38,7 @@ pub fn restore_cursor<O: Ops + ?Sized>(o: &mut O) -> R<O> {
                 wrapped(o, Method::SetMode, |o| o.set_mode(&[DECAWM], false))?;
             }
             o.state().cursor = sp.cursor;
+            o.host().on_cursor_restored()?;
             o.ensure_hbounds()?;
             o.ensure_vbounds(Some(true))
         }
@@ -54,7 +55,8 @@ pub fn restore_cursor<O: Ops + ?Sized>(o: &mut O) -> R<O> {
 pub fn screen_reset<O: Ops + ?Sized>(o: &mut O) -> R<O> {
     let s = o.state();
     let (lines, columns) = (s.lines, s.columns);
-    s.dirty.replace_range(0, lines);
+    // pyte's `reset` updates the existing set (observed: marks beyond `lines` survive).
+    s.dirty.add_range(0, lines);
     s.grid.clear();
     s.margins = None;
     s.mode = ModeSet::after_reset();
@@ -65,6 +67,7 @@ pub fn screen_reset<O: Ops + ?Sized>(o: &mut O) -> R<O> {
     s.g1_charset = Charset::Vt100;
     s.tabstops = (8..columns.max(0)).step_by(8).collect();
     s.cursor = Cursor::new(0, 0);
+    o.host().on_reset()?;
     wrapped(o, Method::CursorPosition, |o| {
         o.cursor_position(Arg::Omitted, Arg::Omitted)
     })?;

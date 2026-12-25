@@ -28,6 +28,16 @@ impl Screen {
         self.grid.lines().collect()
     }
 
+    /// [`Screen::rows`] without collecting.
+    pub fn rows_iter(&self) -> impl Iterator<Item = (i64, RowId)> + '_ {
+        self.grid.lines()
+    }
+
+    /// [`Screen::cells`] without collecting.
+    pub fn cells_iter(&self, row: RowId) -> impl Iterator<Item = (i64, Cell)> + '_ {
+        self.grid.cells(row)
+    }
+
     /// The row at `y` without creating one.
     pub fn row_at(&self, y: i64) -> Option<RowId> {
         self.grid.row_at(y)
@@ -108,6 +118,26 @@ impl Screen {
         self.grid.retain(row);
         self.fill_row(row, cells);
         row
+    }
+
+    /// Replaces the cells of a live row with `cells`, in order (a row user code changed).
+    pub fn set_row_cells(&mut self, row: RowId, cells: &[(i64, Cell)]) {
+        if self.grid.is_live(row) {
+            self.fill_row(row, cells);
+        }
+    }
+
+    /// Replaces the whole of `buffer` with `lines`, in order (user code rearranged it). Rows
+    /// from [`Screen::new_row`] keep their creation reference; release it afterwards.
+    pub fn replace_lines(&mut self, lines: &[(i64, RowId)]) {
+        for &(_, row) in lines {
+            self.grid.retain(row);
+        }
+        self.grid.clear();
+        for &(y, row) in lines {
+            self.grid.assign(y, row, self.lines);
+            self.grid.release(row);
+        }
     }
 
     fn fill_row(&mut self, row: RowId, cells: &[(i64, Cell)]) {

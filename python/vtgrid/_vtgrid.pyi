@@ -6,6 +6,7 @@ from typing import Mapping, Optional
 from typing_extensions import Self
 
 from ._types import Char, Cursor, History, Margins, Savepoint, StaticDefaultDict
+from ._view import ViewBuffer, ViewRow
 
 Row = StaticDefaultDict[int, Char]
 
@@ -18,6 +19,8 @@ def register_types(
     history: type[History],
     static_default_dict: type[StaticDefaultDict[int, Char]],
     maps: Mapping[str, str],
+    view_row: type[ViewRow],
+    view_buffer: type[ViewBuffer],
 ) -> None: ...
 def char_width(ch: str) -> int: ...
 

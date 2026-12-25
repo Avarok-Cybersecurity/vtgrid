@@ -81,7 +81,11 @@ pub fn erase_in_line<O: Ops + ?Sized>(o: &mut O, how: Arg, _private: bool) -> R<
         _ => None,
     };
     s.dirty.add(y);
-    let (lo, hi) = range.ok_or(Fault::UnboundInterval)?;
+    let Some((lo, hi)) = range else {
+        // The row is read (so created) before the unbound interval is used.
+        s.row(y);
+        return Err(Fault::UnboundInterval.into());
+    };
     fill(s, y, lo, hi);
     Ok(())
 }

@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, List, Optional, Set
 
 from . import charsets
 from ._types import Char, Cursor, History, Margins, Savepoint, StaticDefaultDict
+from ._view import ViewBuffer, ViewRow
 from ._vtgrid import ScreenBase, register_types
 from .modes import DECSCNM
 
@@ -23,6 +24,8 @@ register_types(
     history=History,
     static_default_dict=StaticDefaultDict,
     maps=charsets.MAPS,
+    view_row=ViewRow,
+    view_buffer=ViewBuffer,
 )
 
 
