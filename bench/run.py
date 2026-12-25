@@ -102,6 +102,7 @@ def main() -> None:
     info = machine()
     slug = args.label or re.sub(r"[^a-z0-9]+", "-", info["machine"].lower()).strip("-")
     out = HERE / "results" / f"{datetime.date.today().isoformat()}-{slug}.jsonl"
+    out.parent.mkdir(exist_ok=True)
     with out.open("a", encoding="utf-8") as sink:
         for name in workloads.NAMES:
             for rep, contender in ((r, c) for r in range(1, REPS + 1) for c in CONTENDERS):
