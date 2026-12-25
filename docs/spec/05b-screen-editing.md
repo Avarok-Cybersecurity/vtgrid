@@ -38,7 +38,8 @@ a position not preceded by its wide char, after which `display` raises (02).
 * `0`: `range(cursor.x, columns)`;
 * `1`: `range(0, cursor.x + 1)` — at pending wrap this includes key `columns`;
 * `2`: `range(columns)`.
-Then `dirty.add(y)`. Any other `how`: `dirty.add(y)` happens, then
+Then `dirty.add(y)`. Any other `how`: the cursor's row is read (so `buffer[y]`
+is created if it was missing) and `dirty.add(y)` happens, then
 `UnboundLocalError` ("cannot access local variable 'interval' where it is not
 associated with a value" on 3.12) is raised **[quirk]**; no cell changes.
 
@@ -121,7 +122,8 @@ Without a savepoint: `self.reset_mode(192)` then `self.cursor_position()`
 (home, DECOM cleared, nothing else changes).
 
 ## `reset()` (RIS, `ESC c`)
-`dirty = set(range(lines))`; `buffer.clear()` (same object); `margins = None`;
+`dirty.update(range(lines))` — the same set object, so marks already in it,
+including ones outside `0..lines-1`, survive; `buffer.clear()` (same object); `margins = None`;
 `mode = {224, 800}` (new set); `title = icon_name = ""`; `charset = 0`;
 `g0_charset = LAT1_MAP`; `g1_charset = VT100_MAP`;
 `tabstops = set(range(8, columns, 8))` from the *current* width;
@@ -167,3 +169,11 @@ self.set_margins()
 `range(columns)`: `buffer[y][x] = default_char._replace(data="E")` (not cursor
 attrs; reverse follows DECSCNM). Margins and the cursor are ignored and left
 unchanged; keys outside the screen are untouched.
+
+## Errata (found by differential testing, confirmed black-box)
+1. `reset()` does not replace `dirty`: it adds every line number to the
+   existing set and keeps whatever was already there (earlier text said it
+   assigned a fresh set).
+2. `erase_in_line` with an unsupported `how` creates the cursor's row in
+   `buffer` before the `UnboundLocalError` (earlier text did not mention it).
+   `erase_in_display` with an unsupported `how` still changes nothing.

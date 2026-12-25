@@ -25,7 +25,7 @@ was produced mechanically from the reference build.
 | package | pyte 0.8.2 wheel `pyte-0.8.2-py3-none-any.whl`, sha256 `85db42a3…0135` |
 | width source | `wcwidth` 0.9.6 (`wcwidth.wcwidth` per code point; pyte's only dependency) |
 | interpreter | CPython 3.12.16, macOS arm64 |
-| conformance data | `conformance/*.jsonl`, 2,194 cases (see 10-conformance-and-tests.md) |
+| conformance data | `conformance/*.jsonl`, 2,192 cases (see 10-conformance-and-tests.md) |
 
 Exception *messages* that come from CPython itself (argument-count `TypeError`s,
 `UnboundLocalError`, `RuntimeError: dictionary changed size during iteration`)

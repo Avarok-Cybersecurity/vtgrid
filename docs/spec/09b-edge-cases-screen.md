@@ -79,7 +79,8 @@ mode rows 5×2; tab row 9×1; DECALN row 3×3.
    only rewrites cells that already exist. (05b)
 6. `ICH` can move a cell to key `columns`; `DCH` can leave orphan wide-char
    placeholders that make `display` raise `IndexError`. (05b)
-7. `EL`/`ED` with an unknown mode raise `UnboundLocalError`. (05b)
+7. `EL`/`ED` with an unknown mode raise `UnboundLocalError`; EL first creates
+   the cursor's row and marks it dirty. (05b)
 8. DECOM without margins: `cursor_to_line` and DSR 6 raise `AssertionError`.
 9. `reset()` keeps `savepoints` and the current width. (05b)
 10. `resize` to fewer lines with a top margin below line 0 discards nothing;

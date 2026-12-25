@@ -11,13 +11,13 @@ CPython 3.12.16 by calling the public API only. One JSON object per line,
 |---|---|---|---|
 | `dispatch.jsonl` | 907 | 248,527 | listener call lists: grammar sweeps (every C0, every char after ESC / `ESC #` / `ESC (`/`)`, every CSI final with and without `?`, OSC codes), every split position of 13 sequences, `ByteStream` decoding and mode switches |
 | `screen-a.jsonl` | 278 | 214,080 | basic, draw (wide, combining, zero-width, IRM, autowrap), cursor, margins |
-| `screen-b.jsonl` | 278 | 208,830 | margins table, scrolling, editing (ICH/DCH/ECH/IL/DL/EL/ED), tabs, SGR |
+| `screen-b.jsonl` | 276 | 207,573 | margins table, scrolling, editing (ICH/DCH/ECH/IL/DL/EL/ED), tabs, SGR |
 | `screen-c.jsonl` | 168 | 142,427 | modes, save/restore, reset, resize, charsets, reports, misc |
 | `history.jsonl` | 60 | 59,352 | `HistoryScreen` |
 | `trace.jsonl` | 146 | 186,583 | the same screen runs with a nested trace of every public method call (subclass-override contract, 04/07) |
 | `fuzz.jsonl` | 340 | 535,299 | seeded random token soups (seed 20261225) on Screen/HistoryScreen, 10×5 and smaller |
 | `debug.jsonl` | 17 | 3,497 | `DebugScreen` output and `dis()` stdout |
-| **total** | **2,194** | | |
+| **total** | **2,192** | | |
 | `constants.json` | — | 13,820 | values of all public constants and the stream tables |
 
 ### 1.1 `dispatch.jsonl`
