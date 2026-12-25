@@ -22,16 +22,21 @@ export function median(values) {
   return s.length % 2 === 1 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 }
 
-const select = (records, contender, workload, threads) =>
-  records.filter((r) => r.contender === contender && r.workload === workload && r.threads === threads);
+const select = (records, contender, workload) =>
+  records.filter((r) => r.contender === contender && r.workload === workload);
 
-/** Median MB/s (all threads together) of one cell, or null when it was not measured. */
-export const mbps = (records, contender, workload, threads) =>
-  median(select(records, contender, workload, threads).map((r) => r.MBps));
+/** Median MB/s of one cell, or null when it was not measured. */
+export const mbps = (records, contender, workload) => median(select(records, contender, workload).map((r) => r.MBps));
 
-/** Median wall milliseconds per document in one thread of one cell. */
-export const msPerDoc = (records, contender, workload, threads) =>
-  median(select(records, contender, workload, threads).map((r) => r.msPerDoc));
+/** Median wall milliseconds to feed the whole workload in one cell. */
+export const ms = (records, contender, workload) => median(select(records, contender, workload).map((r) => r.ms));
+
+/** The screen a workload was fed into (one value per workload). */
+export function screenOf(records, workload) {
+  const seen = new Set(records.filter((r) => r.workload === workload).map((r) => r.screen));
+  if (seen.size !== 1) throw new Error(`${workload}: screens ${[...seen].join(', ') || 'none'}`);
+  return [...seen][0];
+}
 
 /** The version each contender reported; fails if a contender's records disagree. */
 export function versionOf(records, contender) {
@@ -46,7 +51,7 @@ export const maxLoad = (records) => Math.max(...records.map((r) => r.load1));
 export function reps(records) {
   const counts = new Map();
   for (const r of records) {
-    const key = `${r.contender}/${r.workload}/${r.threads}`;
+    const key = `${r.contender}/${r.workload}`;
     counts.set(key, (counts.get(key) ?? 0) + 1);
   }
   return Math.min(...counts.values());

@@ -1,0 +1,86 @@
+# GeoHarness builds, audits, gates and deploys vtgrid.avarok.net with this file
+# (see .github/workflows/site.yml and https://github.com/Avarok-Cybersecurity/geoharness/blob/main/docs/config.md).
+# It sits at the repository root because the pages are generated from README.md and docs/, and
+# [content] sources may only name files inside the site directory.
+# GeoHarness rejects unknown keys and tables here (config.unknown_key), so the site generator's own
+# settings live in refresh.toml beside this file.
+#
+# The manifest's homepage is the same URL as [site] origin.
+
+[site]
+origin = "https://vtgrid.avarok.net"
+name = "vtgrid"
+language = "en"
+
+# vtgrid is written by Thomas Braun and published by Avarok. The person's @id is the one
+# thomaspbraun.com declares (https://thomaspbraun.com/#person), so both sites name one entity.
+# the generator requires kind = "person" with an organization.
+# sameAs is the one list of the author's profiles: the JSON-LD Person carries it, and the footer's
+# X link (rel="me") is its x.com entry, which the generator requires.
+[identity]
+kind = "person"
+name = "Thomas Braun"
+url = "https://thomaspbraun.com"
+sameAs = ["https://github.com/tbraun96", "https://x.com/tbraun96"]
+organization = { name = "Avarok", url = "https://avarok.net" }
+
+# An open-source library's documentation is meant to be found, quoted and learned, as on
+# geo.avarok.net and thomaspbraun.com: search, answers and training are all allowed.
+[contentSignal]
+search = true
+aiInput = true
+aiTrain = true
+
+[[bots]]
+group = "search"
+tokens = ["Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"]
+allow = ["/"]
+
+[[bots]]
+group = "user"
+tokens = ["ChatGPT-User", "Claude-User", "Perplexity-User"]
+allow = ["/"]
+
+[[bots]]
+group = "training"
+tokens = ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot"]
+allow = ["/"]
+
+[[bots]]
+group = "other"
+tokens = ["*"]
+allow = ["/"]
+
+# The built site is gitignored, so each page is dated by the markdown it is generated from. The generator
+# reads this table too: it fails when a page has no entry, and prints the same date on the page.
+# One route per markdown file: README.md is "/", docs/X.md is "/docs/x/" (lower case), for every
+# directory in refresh.toml docsDirs. "/docs/" lists every docs directory's files.
+[content]
+mainSelector = "main"
+
+[content.sources]
+"/" = ["README.md"]
+"/docs/" = ["docs/*.md", "docs/design/*.md"]
+"/docs/design/" = ["docs/DESIGN.md"]
+"/docs/compat/" = ["docs/COMPAT.md"]
+"/docs/design/01-interface/" = ["docs/design/01-interface.md"]
+"/docs/design/02-architecture/" = ["docs/design/02-architecture.md"]
+"/docs/design/03-speed/" = ["docs/design/03-speed.md"]
+"/docs/design/04-proof/" = ["docs/design/04-proof.md"]
+"/docs/design/05-bench/" = ["docs/design/05-bench.md"]
+
+# Cloudflare injects the Web Analytics beacon on avarok.net; admit it in the CSP instead of failing
+# on it (the choice geo.avarok.net makes on the same zone).
+[analytics]
+cloudflareWebAnalytics = true
+
+[llms]
+summary = "vtgrid is an in-memory VT100/xterm terminal screen for Python and a drop-in replacement for pyte 0.8.2: the same Screen, HistoryScreen, Stream and ByteStream classes, the same sparse buffer of Char tuples, the same calls to overridden handlers, with pyte's own test suite passing unmodified. Rust core, PyO3 bindings, CPython 3.9+, MIT OR Apache-2.0."
+
+[[llms.sections]]
+title = "Project"
+routes = ["/"]
+
+[[llms.sections]]
+title = "Docs"
+routes = ["/docs/", "/docs/compat/", "/docs/design/", "/docs/design/**"]

@@ -1,0 +1,22 @@
+{
+  "name": "vtgrid",
+  "inputs": [
+    "bench/results/2026-12-25-github-ubuntu-24.04-x64.jsonl"
+  ],
+  "docs": [
+    "README.md",
+    "docs/design/05-bench.md"
+  ],
+  "workloads": [
+    "recording",
+    "recording-history",
+    "recording-overridden",
+    "pty-reads",
+    "plain",
+    "large-screen"
+  ],
+  "series": [
+    "vtgrid",
+    "pyte"
+  ]
+}
