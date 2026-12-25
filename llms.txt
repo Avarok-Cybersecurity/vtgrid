@@ -1,0 +1,43 @@
+# vtgrid
+
+> vtgrid is an in-memory VT100/xterm terminal screen for Python: feed it what a program writes to a
+> terminal and read back the screen cell by cell. It is a drop-in replacement for the Python package
+> pyte 0.8.2: the same Screen, HistoryScreen, DiffScreen, DebugScreen, Stream and ByteStream classes,
+> the same sparse buffer of Char tuples, the same constants, and the same calls to the handlers a
+> subclass overrides. pyte's own test suite (114 passed, 1 expected failure) passes unmodified
+> against it. It is an independent implementation with a Rust core.
+
+Package: vtgrid (import vtgrid); PyPI https://pypi.org/project/vtgrid/
+Version: 0.1.0
+License: MIT OR Apache-2.0
+Repository: https://github.com/Avarok-Cybersecurity/vtgrid
+Website: https://vtgrid.avarok.net
+Published by: Avarok Cybersecurity (https://github.com/Avarok-Cybersecurity)
+Python: CPython 3.9 or newer; Linux, macOS, Windows wheels; no runtime dependencies
+
+## Migrating from pyte
+
+Change the import; nothing else.
+
+    import vtgrid as pyte                    # was: import pyte
+    from vtgrid.screens import Char          # was: from pyte.screens import Char
+
+Differences a caller can notice are listed in docs/COMPAT.md (buffer and history are properties
+built when read; equal Char values may be one shared object; widths come from a bundled wcwidth
+0.9.6 table).
+
+## Speed (GitHub-hosted runner, Intel Xeon Platinum 8370C, 4 vCPUs, Python 3.13.18, median of 5 processes)
+
+- 1 MB terminal recording into Screen(80, 24): 70.0x faster than pyte 0.8.2 (17.3 ms vs 1,207 ms)
+- the same into HistoryScreen(80, 24, history=1000): 163x faster (20.7 ms vs 3,380 ms)
+- the same into a Screen subclass overriding draw: 5.50x faster (220 ms vs 1,210 ms)
+- the same cut into 3,790 pty-sized reads: 45.4x faster
+
+Raw data: bench/results/2026-12-25-github-ubuntu-24.04-x64.jsonl
+
+## Docs
+
+- README.md: quick start, benchmarks, limits, FAQ
+- docs/COMPAT.md: every public name of pyte 0.8.2 and its status
+- docs/DESIGN.md and docs/design/: interface, architecture, speed, proof, benchmark method
+- docs/spec/: the black-box specification it was written from
