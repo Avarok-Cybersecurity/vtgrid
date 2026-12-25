@@ -48,7 +48,7 @@ def test_diffscreen_warns_from_vtgrid() -> None:
 def test_streams_and_listeners() -> None:
     with pytest.raises(RuntimeError, match="^Listener is not set$"):
         vtgrid.Stream().feed("x")
-    with pytest.raises(TypeError, match=r"^<object object at 0x[0-9a-f]+> is missing \w+$"):
+    with pytest.raises(TypeError, match=r"^<object object at 0x[0-9a-fA-F]+> is missing \w+$"):
         vtgrid.Stream(object())
     with pytest.raises(AttributeError):
         vtgrid.Stream(object(), strict=False)
@@ -91,5 +91,5 @@ def test_python_dash_m() -> None:
     run = [sys.executable, "-m", "vtgrid"]
     out = subprocess.run(run + ["a b", "c"], capture_output=True, text=True, check=True)
     assert out.stdout == '["draw", ["a bc"], {}]\n\n'
-    out = subprocess.run(run, input=b"a\x1b[1m", capture_output=True, check=True)
-    assert out.stdout.decode() == '["draw", ["a"], {}]\n["select_graphic_rendition", [1], {}]\n\n'
+    out = subprocess.run(run, input="a\x1b[1m", capture_output=True, text=True, check=True)
+    assert out.stdout == '["draw", ["a"], {}]\n["select_graphic_rendition", [1], {}]\n\n'
