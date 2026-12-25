@@ -1,0 +1,17 @@
+vtgrid
+Copyright 2026 Thomas Braun
+
+Licensed under either of the Apache License, Version 2.0 (LICENSE-APACHE) or the MIT
+licence (LICENSE-MIT), at your option.
+
+vtgrid is an independent implementation of the public interface of the Python package
+pyte 0.8.2. It was written in a clean room from a behavioural specification (docs/spec/,
+produced by a separate author from the package's public documentation and black-box
+observation of its behaviour, and committed before any implementation), the ECMA-48 standard,
+the xterm control sequence documentation and the DEC VT100 manuals. The character width table
+is generated from the wcwidth package (MIT) and Unicode data; see THIRD-PARTY-NOTICES.md.
+
+vtgrid contains no code from pyte (LGPL-3.0) or from any other copyleft work; the people who
+wrote vtgrid's code read neither pyte's source nor its tests. pyte was used only as a black-box
+oracle in differential tests and benchmarks, and its own test suite is fetched at a pinned
+version when CI runs, never committed here.
