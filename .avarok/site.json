@@ -1,6 +1,7 @@
 {
+  "dependencies": null,
   "generated": "Generated from city.yaml in https://github.com/Avarok-Cybersecurity/avarok-map. Do not edit; open a pull request there.",
-  "generated_from": "c13c9f51a757a20c969df9d59c7add398379e9d7",
+  "generated_from": "cd6082f51f948ab298741eeeddca7a38ad4dbe5d",
   "identity": {
     "category": {
       "id": "copyleft",
@@ -104,11 +105,18 @@
       "tagline": "geohashes for Python"
     },
     {
-      "headline": "3.14× faster than inferno 0.12.8 from perf output to the finished flame graph, with identical output",
+      "headline": "2.30× faster than inferno 0.12.8 from a recording of the Rust compiler to the finished flame graph",
       "id": "flintstack",
       "name": "flintstack",
       "site": "https://flintstack.avarok.net",
       "tagline": "flame graphs"
+    },
+    {
+      "headline": "15.65× faster than hifitime 4.3.3 from the epoch of a satellite navigation record to its GPS week",
+      "id": "leaptick",
+      "name": "leaptick",
+      "site": "https://leaptick.avarok.net",
+      "tagline": "time scales and epochs"
     },
     {
       "headline": "LLM inference engine in pure Rust and CUDA, with an OpenAI-compatible server",
