@@ -27,3 +27,13 @@ is in [COMPAT.md](COMPAT.md).
   `docs/spec/conformance/constants.json`, the width and Unicode tables from the named package
   versions, and the benchmark charts and tables from the committed JSON Lines.
 - Every check was shown to fail once against deliberately broken code before it was trusted.
+
+## Fuzzing
+
+`fuzz/` holds two cargo-fuzz targets. Each runs for two minutes on every change and for half an hour every week, with
+overflow checks on, from the seeds and what earlier runs collected.
+
+- `parser`: any bytes in chunks of any size: cut anywhere, a text gives the same calls as in one piece.
+- `screen`: any text on a screen of any size, with history: cut anywhere, a text gives the same display.
+
+Without a target: the other direction (what a program answers to the terminal), screens with methods replaced in Python, and the Python layer.
