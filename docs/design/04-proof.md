@@ -22,7 +22,8 @@
    dynamic-dispatch path end in the same state; the conformance corpus replayed against the
    core alone for the cases that need no Python object.
 5. **Fuzzing.** `cargo-fuzz` targets for the parser and for parser plus screen (no panic, no
-   hang, bounded memory), smoke-run in CI.
+   hang, bounded memory, the same result for a text cut anywhere), two minutes each on every change and
+   half an hour each every week.
 6. **Negative controls.** Every new check was first run against deliberately broken code (a
    wrong cap on parameters, a dropped self-call, a stale row in the `buffer` view) and seen to
    fail; each PR says which.
